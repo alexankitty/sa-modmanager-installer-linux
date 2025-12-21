@@ -1,26 +1,30 @@
 #!/bin/sh
-set -e  # Exit on any error
+# Sonic Adventure DX Conversion Script
+# This script downloads and launches the SADX conversion utility
+
+set -e  # Exit immediately if a command exits with a non-zero status
 
 export WINEPREFIX=$HOME/.local/share/samodmanager
 
 # Ensure the target directory exists
 mkdir -p "${WINEPREFIX}/drive_c/SAModManager"
 
-# Download Path
+# Download URL for SADX conversion utility
 sdaxmi="https://dcmods.unreliable.network/owncloud/data/PiKeyAr/files/Setup/sadx_setup.exe"
 
-# Create temporary directory for downloads
+# Create secure temporary directory for downloads and cleanup on exit
 TEMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TEMP_DIR"' EXIT
 
+# Download SADX setup file
 echo "Downloading SADX setup file..."
 if ! curl -Lso "$TEMP_DIR/sadx_setup.exe" "$sdaxmi"; then
-    echo "Failed to download SADX setup file"
+    echo "Error: Failed to download SADX setup file"
     exit 1
 fi
 
 cp "$TEMP_DIR/sadx_setup.exe" "${WINEPREFIX}/drive_c/SAModManager"
 
-# Launch
+# Launch SADX setup in Wine environment
 echo "Launching SADX setup..."
 wine "${WINEPREFIX}/drive_c/SAModManager/sadx_setup.exe"
