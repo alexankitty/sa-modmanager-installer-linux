@@ -1,0 +1,169 @@
+name: Test Suite
+
+on:
+  push:
+    branches: [ main, develop, fixes-for-read-only-fs ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run ShellCheck
+        uses: ludeeus/action-shellcheck@v2
+        with:
+          severity: warning
+          scandir: '.'
+          exclude: 'node_modules'
+
+  lint-and-validate:
+    name: Lint and Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Run ShellCheck on all scripts
+        run: shellcheck *.sh
+
+      - name: Check script syntax
+        run: |
+          for script in *.sh; do
+            echo "Checking syntax of $script..."
+            bash -n "$script" || exit 1
+          done
+
+  test-scripts:
+    name: Test Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl wget unzip jq shellcheck
+
+      - name: Make scripts executable
+        run: chmod +x *.sh
+
+      - name: Validate script headers
+        run: |
+          for script in *.sh; do
+            echo "Checking header of $script..."
+            head -n 1 "$script" | grep -q '#!/bin/sh\|#!/bin/bash' || { echo "Missing shebang in $script"; exit 1; }
+            head -n 5 "$script" | grep -q "set -e" || { echo "Missing set -e in $script"; exit 1; }
+          done
+
+      - name: Validate script structure
+        run: |
+          # Test that all scripts have proper error handling
+          for script in *.sh; do
+            echo "Validating structure of $script..."
+            
+            # Check for error handling patterns
+            if ! grep -q "exit 1\|exit" "$script"; then
+              echo "No explicit exit found in $script"
+              exit 1
+            fi
+            
+            # Check for basic structure
+            if ! grep -q "WINEPREFIX\|export" "$script"; then
+              echo "No WINEPREFIX configuration found in $script"
+              exit 1
+            fi
+          done
+
+      - name: Validate README structure
+        run: |
+          if [ ! -f "README.MD" ]; then
+            echo "README.MD not found"
+            exit 1
+          fi
+          
+          # Check for essential sections
+          sections=("Dependencies" "Installation" "Uninstalling")
+          for section in "${sections[@]}"; do
+            if ! grep -q "^## $section\|^### $section" README.MD; then
+              echo "Missing section: $section in README.MD"
+              exit 1
+            fi
+          done
+
+      - name: Test script documentation
+        run: |
+          for script in *.sh; do
+            echo "Checking documentation in $script..."
+            if ! head -n 10 "$script" | grep -q "Sonic Adventure\|Mod Manager\|This script"; then
+              echo "Missing documentation header in $script"
+              exit 1
+            fi
+          done
+
+  test-file-permissions:
+    name: Test File Permissions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check executable permissions
+        run: |
+          expected_executables=("SAModManagerSetup.sh" "SAModManagerSetupImmutable.sh" "SADXConvert.sh" "SADXConvertImmutable.sh")
+          
+          for file in "${expected_executables[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "File $file does not exist"
+              exit 1
+            fi
+            
+            if [ ! -x "$file" ]; then
+              echo "File $file is not executable"
+              exit 1
+            fi
+            
+            echo "✓ $file has executable permission"
+          done
+
+  security-check:
+    name: Security Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run ShellCheck with security focus
+        uses: ludeeus/action-shellcheck@v2
+        with:
+          severity: error
+          format: gcc
+          scandir: '.'
+          exclude: 'node_modules'
+
+      - name: Security validation
+        run: |
+          # Check for potential security issues
+          for script in *.sh; do
+            echo "Checking $script for security issues..."
+            
+            # Check for hardcoded credentials (should not exist)
+            if grep -i "password\|token\|secret\|key" "$script" | grep -v "#\|http"; then
+              echo "Potential hardcoded credential found in $script"
+              exit 1
+            fi
+            
+            # Check for unsafe operations
+            if grep -E "eval\|source.*\$\|chmod.*777" "$script"; then
+              echo "Potential unsafe operation found in $script"
+              exit 1
+            fi
+          done

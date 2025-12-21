@@ -133,3 +133,35 @@ The installation scripts include specific improvements for Steam Deck compatibil
 - Minimum supported Wine version: 8.20
 - For optimal performance, Wine version 8.26 or later is recommended
 - Wine staging package may be required for full functionality
+
+## Development and Testing
+
+### Running Local Tests
+The project includes a comprehensive test suite for development and validation:
+
+```bash
+# Run the full test suite
+./test_suite.sh
+
+# Or use make commands
+make test          # Run full test suite
+make shellcheck    # Run ShellCheck validation
+make validate      # Validate script structure
+make syntax        # Check script syntax
+```
+
+### CI/CD Pipeline
+The project includes GitHub Actions workflows for automated testing:
+- ShellCheck validation for code quality
+- Syntax validation for all shell scripts
+- Structure validation for required components
+- Security checks for potential vulnerabilities
+- File permission verification
+
+### Local Development Setup
+1. Ensure you have the required development tools:
+   - `shellcheck` for shell script validation
+   - `make` for running test commands
+   - `bash` for running test scripts
+
+2. Run `make` to see available commands for development and testing.
