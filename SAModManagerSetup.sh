@@ -14,14 +14,14 @@ wine_ver=${wine_ver#*-}
 
 #Download Paths
 samm="https://github.com/X-Hax/SA-Mod-Manager/releases/latest/download/release_x64.zip"
-dotnet10="https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-desktop-10.0.16-windows-x64-installer"
+dotnet10="https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x64.exe"
 
 #setup Prefix
 mkdir $WINEPREFIX
 wineboot -u
 #cd ${WINEPREFIX}/drive_c/windows/Fonts && for i in /usr/share/fonts/**/*.{ttf,otf}; do ln -s "$i"; done
 cd $SCRIPT_DIR
-curl -o /tmp/dotnet-windows-runtime.exe $dotnet10
+curl -fLo /tmp/dotnet-windows-runtime.exe "$dotnet10" || { echo "Failed to download the .NET runtime from $dotnet10"; exit 1; }
 
 wine /tmp/dotnet-windows-runtime.exe /passive
 rm /tmp/dotnet-windows-runtime.exe
