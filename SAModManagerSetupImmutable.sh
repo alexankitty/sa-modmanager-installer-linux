@@ -26,12 +26,7 @@ wine_ver=${wine_ver#*-}
 wineboot
 cd $SCRIPT_DIR
 curl -o /tmp/windowsdesktop-runtime-8.0.11-win-x64.exe $dotnet8
-if [[ $wine_ver < 9.0 ]]
-then
-    winetricks -q dotnet48
-    winetricks -q dotnet35
-    winetricks -q win10
-fi
+
 wine /tmp/windowsdesktop-runtime-8.0.11-win-x64.exe /passive
 rm /tmp/windowsdesktop-runtime-8.0.11-win-x64.exe
 curl -Lso /tmp/samm.zip $samm
