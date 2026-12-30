@@ -1,13 +1,13 @@
 #!/bin/sh
 #Environment
 WINEDLLOVERRIDES="mscoree=d;mshtml=d"
-export WINEPREFIX=$HOME/.local/share/aemulus
+export WINEPREFIX=$HOME/.local/share/samodmanager
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 ICON_PATH=~/.local/share/icons/hicolor/256x256/apps/
 EXEC_LINE="Exec=env WINEPREFIX=$WINEPREFIX "
 EXEC_LINE+="DOTNET_ROOT= $HOME/.local/share/wine.AppImage wine "
-EXEC_LINE+='C:\\\\\\\\AemulusPackageManager\\\\\\\\AemulusPackageManager.exe %u'
-PATH_LINE="Path=${WINEPREFIX}/drive_c/AemulusPackageManager"
+EXEC_LINE+='C:\\\\\\\\SAModManager\\\\\\\\SAModManager.exe %u'
+PATH_LINE="Path=${WINEPREFIX}/drive_c/SAModManager"
 DESKTOP_PATH="$HOME/.local/share/applications"
 alias wine='$HOME/.local/share/wine.AppImage wine'
 alias winetricks='$HOME/.local/share/wine.AppImage winetricks'
